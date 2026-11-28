@@ -18,6 +18,11 @@
 
 ---
 
+> [!IMPORTANT]
+> ### 🙌 Open for Contributions
+> Everyone is welcome to contribute, even if you're new to coding ; bring your creativity and ideas to us.
+The source code is available — fork the repo and **[submit a pull request](https://github.com/amintum/Tuff-Browser/pulls)** to contribute. ★ You will always get credit for your work.</sub>
+
 ## Why Tuff?
 
 Most mobile browsers are 150 MB+ giants packed with news feeds and background trackers. **Tuff Browser** strips all of that away:
