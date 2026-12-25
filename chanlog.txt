@@ -1,2 +1,7 @@
 2026-12-25 | EDIT | app/src/main/java/com/tuff/browser/MainActivity.java | setupSystemBars(): bottom padding now uses max(IME, navigation bar) inset so the omnibar is not hidden behind 3-button navigation
 2026-12-25 | NEW | chanlog.txt | Created change log file
+2026-12-25 | EDIT | app/src/main/java/com/tuff/browser/web/TuffWebView.java | onTouchEvent: remember last ACTION_DOWN raw coordinates for link popup placement
+2026-12-25 | EDIT | app/src/main/java/com/tuff/browser/tab/TabManager.java | createTabInBackground(): adds a tab without switching to it
+2026-12-25 | EDIT | app/src/main/java/com/tuff/browser/MainActivity.java | long-press link popup: Open in new tab, Open in new tab in background, Copy link
+2026-12-25 | NEW | app/src/main/res/layout/popup_link_options.xml | link long-press popup layout with 3 options
+2026-12-25 | NEW | app/src/main/res/drawable/bg_popup_card.xml | rounded card background for link popup

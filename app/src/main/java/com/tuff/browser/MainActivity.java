@@ -1,7 +1,14 @@
 package com.tuff.browser;
 
+import android.content.ClipData;
+import android.content.ClipboardManager;
 import android.content.Context;
 import android.content.Intent;
+import android.util.DisplayMetrics;
+import android.view.Gravity;
+import android.view.LayoutInflater;
+import android.webkit.WebView.HitTestResult;
+import android.widget.PopupWindow;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
@@ -980,6 +987,57 @@ public class MainActivity extends AppCompatActivity implements TabManager.TabLis
         wv.setDownloadListener((url, userAgent, contentDisposition, mimetype, contentLength) -> {
             startDownloadWithPermissionCheck(url, userAgent, contentDisposition, mimetype);
         });
+
+        wv.setOnLongClickListener(v -> {
+            HitTestResult result = wv.getHitTestResult();
+            if (result != null && (result.getType() == HitTestResult.ANCHOR_TYPE
+                    || result.getType() == HitTestResult.IMAGE_ANCHOR_TYPE)) {
+                String link = result.getExtra();
+                if (link != null && (link.startsWith("http://") || link.startsWith("https://"))) {
+                    showLinkOptionsPopup(wv, link);
+                    return true;
+                }
+            }
+            return false;
+        });
+    }
+
+    private void showLinkOptionsPopup(TuffWebView wv, String url) {
+        View popupView = LayoutInflater.from(this).inflate(R.layout.popup_link_options, null);
+        PopupWindow popup = new PopupWindow(popupView,
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        popup.setOutsideTouchable(true);
+        popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+        popup.setElevation(8 * getResources().getDisplayMetrics().density);
+
+        popupView.findViewById(R.id.link_open_new_tab).setOnClickListener(v -> {
+            popup.dismiss();
+            tabManager.createTab(url);
+            saveCurrentTabsState();
+        });
+        popupView.findViewById(R.id.link_open_background).setOnClickListener(v -> {
+            popup.dismiss();
+            tabManager.createTabInBackground(url);
+            saveCurrentTabsState();
+        });
+        popupView.findViewById(R.id.link_copy).setOnClickListener(v -> {
+            popup.dismiss();
+            ClipboardManager clipboard = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            if (clipboard != null) {
+                clipboard.setPrimaryClip(ClipData.newPlainText("link", url));
+                Toast.makeText(this, "Link copied", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        DisplayMetrics dm = getResources().getDisplayMetrics();
+        popupView.measure(
+                View.MeasureSpec.makeMeasureSpec(dm.widthPixels, View.MeasureSpec.AT_MOST),
+                View.MeasureSpec.makeMeasureSpec(dm.heightPixels, View.MeasureSpec.AT_MOST));
+        int width = popupView.getMeasuredWidth();
+        int height = popupView.getMeasuredHeight();
+        int x = Math.min(Math.max((int) wv.getLastTouchX(), 0), Math.max(dm.widthPixels - width, 0));
+        int y = Math.min(Math.max((int) wv.getLastTouchY(), 0), Math.max(dm.heightPixels - height, 0));
+        popup.showAtLocation(wv, Gravity.TOP | Gravity.START, x, y);
     }
 
     private static final int REQUEST_CODE_POST_NOTIFICATIONS = 101;

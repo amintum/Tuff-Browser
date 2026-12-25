@@ -63,6 +63,17 @@ public class TabManager {
         return tab;
     }
 
+    public TabModel createTabInBackground(String initialUrl) {
+        String id = UUID.randomUUID().toString();
+        TuffWebView webView = new TuffWebView(context);
+        TabModel tab = new TabModel(id, "New Tab", initialUrl, webView);
+        tabs.add(tab);
+        if (listener != null) {
+            listener.onTabCountChanged(tabs.size());
+        }
+        return tab;
+    }
+
     public void restoreTab(String url, String title) {
         String id = UUID.randomUUID().toString();
         TuffWebView webView = new TuffWebView(context);

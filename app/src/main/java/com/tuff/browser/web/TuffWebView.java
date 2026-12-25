@@ -5,6 +5,7 @@ import android.content.Context;
 import android.os.Build;
 import android.util.AttributeSet;
 import android.util.DisplayMetrics;
+import android.view.MotionEvent;
 import android.webkit.CookieManager;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -15,6 +16,8 @@ public class TuffWebView extends WebView {
     private String defaultMobileUA;
     private boolean isDesktopMode = false;
     private int currentTextZoom = 100;
+    private float lastTouchX;
+    private float lastTouchY;
 
     public TuffWebView(Context context) {
         super(context);
@@ -75,6 +78,23 @@ public class TuffWebView extends WebView {
             CookieManager.getInstance().setAcceptThirdPartyCookies(this, true);
         }
         CookieManager.getInstance().setAcceptCookie(true);
+    }
+
+    @Override
+    public boolean onTouchEvent(MotionEvent event) {
+        if (event.getActionMasked() == MotionEvent.ACTION_DOWN) {
+            lastTouchX = event.getRawX();
+            lastTouchY = event.getRawY();
+        }
+        return super.onTouchEvent(event);
+    }
+
+    public float getLastTouchX() {
+        return lastTouchX;
+    }
+
+    public float getLastTouchY() {
+        return lastTouchY;
     }
 
     public boolean isDesktopMode() {
