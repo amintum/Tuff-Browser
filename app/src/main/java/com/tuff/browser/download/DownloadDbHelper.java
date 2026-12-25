@@ -115,6 +115,9 @@ public class DownloadDbHelper extends SQLiteOpenHelper {
                         status = DownloadTask.Status.COMPLETED;
                     }
 
+                    if (status == DownloadTask.Status.CANCELLED) {
+                        continue;
+                    }
                     // If app died mid-download, mark as paused
                     if (status == DownloadTask.Status.DOWNLOADING || status == DownloadTask.Status.PENDING) {
                         status = DownloadTask.Status.PAUSED;

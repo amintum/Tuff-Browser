@@ -378,13 +378,6 @@ public class MainActivity extends AppCompatActivity implements TabManager.TabLis
     }
 
     private void setupOmnibox(EditText et) {
-        et.setSelectAllOnFocus(true);
-        et.setOnClickListener(v -> et.post(et::selectAll));
-        et.setOnFocusChangeListener((v, hasFocus) -> {
-            if (hasFocus) {
-                et.post(et::selectAll);
-            }
-        });
         et.addTextChangedListener(new TextWatcher() {
             @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
             @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
@@ -606,6 +599,7 @@ public class MainActivity extends AppCompatActivity implements TabManager.TabLis
             }
         }
         String resolved = engineManager.resolveInput(input);
+        updateOmniboxText(resolved);
         TuffWebView wv = getActiveWebView();
         if (wv != null) {
             wv.loadUrl(resolved);
@@ -871,7 +865,7 @@ public class MainActivity extends AppCompatActivity implements TabManager.TabLis
         } else {
             showHomepage(false);
             if (webView.getUrl() == null) {
-                if (isColdStartActive) {
+                if (isColdStartActive && tab.isRestored()) {
                     showTabPreviewIfAvailable();
                     // Load from cache first for zero reload delay
                     webView.getSettings().setCacheMode(WebSettings.LOAD_CACHE_ELSE_NETWORK);
@@ -880,6 +874,7 @@ public class MainActivity extends AppCompatActivity implements TabManager.TabLis
                         webView.loadUrl(url);
                     }
                 } else {
+                    hideTabPreview();
                     webView.loadUrl(url);
                 }
             }
@@ -897,6 +892,12 @@ public class MainActivity extends AppCompatActivity implements TabManager.TabLis
         TuffWebView wv = tab.getWebView();
 
         wv.setWebViewClient(new TuffWebClient(this, new TuffWebClient.Callback() {
+            @Override
+            public void onUrlChanged(String url) {
+                tab.setUrl(url);
+                updateOmniboxText(url);
+            }
+
             @Override
             public void onPageStarted(String url) {
                 if ("about:home".equals(url)) {
@@ -1043,14 +1044,18 @@ public class MainActivity extends AppCompatActivity implements TabManager.TabLis
 
     private void updateOmniboxText(String url) {
         if (etOmnibox != null) {
+            String text;
             if (url == null || "about:blank".equals(url) || "about:home".equals(url)) {
-                etOmnibox.setText("");
+                text = "";
             } else if (url.startsWith("file:///android_asset/offline.html")) {
                 Uri uri = Uri.parse(url);
                 String target = uri.getQueryParameter("target");
-                etOmnibox.setText(target != null ? target : "");
+                text = target != null ? target : "";
             } else {
-                etOmnibox.setText(url);
+                text = url;
+            }
+            if (!text.contentEquals(etOmnibox.getText())) {
+                etOmnibox.setText(text);
             }
         }
     }

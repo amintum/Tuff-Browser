@@ -7,6 +7,7 @@ public class TabModel {
     private String title;
     private String url;
     private TuffWebView webView;
+    private boolean restored;
 
     public TabModel(String id, String title, String url, TuffWebView webView) {
         this.id = id;
@@ -41,5 +42,13 @@ public class TabModel {
 
     public void setWebView(TuffWebView webView) {
         this.webView = webView;
+    }
+
+    public boolean isRestored() {
+        return restored;
+    }
+
+    public void setRestored(boolean restored) {
+        this.restored = restored;
     }
 }

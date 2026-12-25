@@ -77,7 +77,7 @@ public class DownloadService extends Service {
         Intent intent = new Intent(context, DownloadService.class);
         intent.setAction(ACTION_PAUSE_DOWNLOAD);
         intent.putExtra(EXTRA_TASK_ID, taskId);
-        startServiceInternal(context, intent);
+        context.startService(intent);
     }
 
     public static void resume(Context context, String taskId) {
@@ -91,7 +91,7 @@ public class DownloadService extends Service {
         Intent intent = new Intent(context, DownloadService.class);
         intent.setAction(ACTION_CANCEL_DOWNLOAD);
         intent.putExtra(EXTRA_TASK_ID, taskId);
-        startServiceInternal(context, intent);
+        context.startService(intent);
     }
 
     private static void startServiceInternal(Context context, Intent intent) {

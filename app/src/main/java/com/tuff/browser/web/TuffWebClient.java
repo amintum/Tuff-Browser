@@ -13,6 +13,7 @@ import java.net.URLEncoder;
 public class TuffWebClient extends WebViewClient {
 
     public interface Callback {
+        void onUrlChanged(String url);
         void onPageStarted(String url);
         void onPageCommitVisible(String url);
         void onPageFinished(String url);
@@ -59,6 +60,14 @@ public class TuffWebClient extends WebViewClient {
     }
 
     @Override
+    public void doUpdateVisitedHistory(WebView view, String url, boolean isReload) {
+        super.doUpdateVisitedHistory(view, url, isReload);
+        if (callback != null && url != null) {
+            callback.onUrlChanged(url);
+        }
+    }
+
+    @Override
     public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
         Uri uri = request.getUrl();
         return handleCustomUri(uri);
@@ -101,8 +110,11 @@ public class TuffWebClient extends WebViewClient {
         String scheme = uri.getScheme();
         if (scheme == null) return false;
 
-        if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme) 
+        if ("http".equalsIgnoreCase(scheme) || "https".equalsIgnoreCase(scheme)
                 || "file".equalsIgnoreCase(scheme) || "about".equalsIgnoreCase(scheme)) {
+            if (callback != null) {
+                callback.onUrlChanged(uri.toString());
+            }
             return false; // Let WebView handle standard web requests
         }
 

@@ -50,6 +50,11 @@ public class DownloadManagerSheet extends BottomSheetDialog implements DownloadR
             rvDownloads.setAdapter(adapter);
         }
 
+        View btnClearDownloads = findViewById(R.id.btn_clear_downloads);
+        if (btnClearDownloads != null) {
+            btnClearDownloads.setOnClickListener(v -> repository.clearFinished());
+        }
+
         updateEmptyState();
         repository.registerObserver(this);
     }

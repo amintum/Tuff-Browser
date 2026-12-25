@@ -52,7 +52,26 @@ public class DownloadRepository {
             if (dbHelper != null) {
                 dbHelper.deleteTask(id);
             }
-            notifyStatusChanged(task);
+            for (DownloadObserver o : observers) {
+                o.onDownloadStatusChanged(task);
+            }
+        }
+    }
+
+    public void clearFinished() {
+        synchronized (tasks) {
+            for (int i = tasks.size() - 1; i >= 0; i--) {
+                DownloadTask t = tasks.get(i);
+                if (t.getStatus() == DownloadTask.Status.COMPLETED || t.getStatus() == DownloadTask.Status.FAILED) {
+                    tasks.remove(i);
+                    if (dbHelper != null) {
+                        dbHelper.deleteTask(t.getId());
+                    }
+                }
+            }
+        }
+        for (DownloadObserver o : observers) {
+            o.onDownloadStatusChanged(null);
         }
     }
 
@@ -96,7 +115,7 @@ public class DownloadRepository {
     }
 
     public void notifyStatusChanged(DownloadTask task) {
-        if (dbHelper != null && task != null) {
+        if (dbHelper != null && task != null && task.getStatus() != DownloadTask.Status.CANCELLED) {
             dbHelper.saveOrUpdateTask(task);
         }
         for (DownloadObserver o : observers) {

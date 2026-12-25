@@ -67,6 +67,7 @@ public class TabManager {
         String id = UUID.randomUUID().toString();
         TuffWebView webView = new TuffWebView(context);
         TabModel tab = new TabModel(id, (title != null && !title.isEmpty()) ? title : "New Tab", url, webView);
+        tab.setRestored(true);
         tabs.add(tab);
     }
 

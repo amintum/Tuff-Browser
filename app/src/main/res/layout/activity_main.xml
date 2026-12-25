@@ -345,7 +345,6 @@
                     android:inputType="textUri|textNoSuggestions"
                     android:paddingStart="6dp"
                     android:singleLine="true"
-                    android:selectAllOnFocus="true"
                     android:textColor="@color/text_primary"
                     android:textColorHint="@color/text_secondary"
                     android:textSize="14sp" />

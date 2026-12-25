@@ -23,6 +23,7 @@
 
     <!-- Downloads -->
     <string name="downloads_title">Downloads</string>
+    <string name="clear_downloads">Clear</string>
     <string name="download_started">Download started</string>
     <string name="see_details">See details</string>
     <string name="downloading">Downloading…</string>
