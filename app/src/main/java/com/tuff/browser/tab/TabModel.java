@@ -8,6 +8,7 @@ public class TabModel {
     private String url;
     private TuffWebView webView;
     private boolean restored;
+    private boolean pendingClearHistory;
 
     public TabModel(String id, String title, String url, TuffWebView webView) {
         this.id = id;
@@ -50,5 +51,13 @@ public class TabModel {
 
     public void setRestored(boolean restored) {
         this.restored = restored;
+    }
+
+    public boolean isPendingClearHistory() {
+        return pendingClearHistory;
+    }
+
+    public void setPendingClearHistory(boolean pendingClearHistory) {
+        this.pendingClearHistory = pendingClearHistory;
     }
 }

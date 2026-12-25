@@ -10,3 +10,5 @@
 2026-12-25 | EDIT | app/src/main/res/layout/popup_link_options.xml | replace paddingVertical/paddingHorizontal with paddingTop/Bottom/Start/End for API 24
 2026-12-25 | EDIT | app/src/main/res/layout/activity_main.xml | root layout takes initial focus so text boxes and keyboard do not open automatically
 2026-12-25 | EDIT | app/src/main/java/com/tuff/browser/MainActivity.java | clear text-box focus/keyboard on launch, incoming links, tab switches and popup dismissal; background tabs load immediately with callbacks guarded to the active tab
+2026-12-25 | EDIT | app/src/main/java/com/tuff/browser/MainActivity.java | menu forward reopens page when homepage overlays a backed-out page; new load from homepage clears stale history so back returns to homepage
+2026-12-25 | EDIT | app/src/main/java/com/tuff/browser/tab/TabModel.java | added pendingClearHistory flag for tabs leaving homepage

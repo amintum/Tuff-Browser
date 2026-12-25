@@ -608,8 +608,20 @@ public class MainActivity extends AppCompatActivity implements TabManager.TabLis
         updateOmniboxText(resolved);
         TuffWebView wv = getActiveWebView();
         if (wv != null) {
+            TabModel current = tabManager.getCurrentTab();
+            if (current != null && hasPageBehindHomepage()) {
+                current.setPendingClearHistory(true);
+            }
             wv.loadUrl(resolved);
         }
+    }
+
+    private boolean hasPageBehindHomepage() {
+        if (!isHomepageVisible()) return false;
+        TuffWebView wv = getActiveWebView();
+        if (wv == null) return false;
+        String url = wv.getUrl();
+        return url != null && !url.isEmpty() && !"about:blank".equals(url) && !"about:home".equals(url);
     }
 
     private void navigateHome() {
@@ -935,6 +947,10 @@ public class MainActivity extends AppCompatActivity implements TabManager.TabLis
             @Override
             public void onPageFinished(String url) {
                 tab.setUrl(url);
+                if (tab.isPendingClearHistory()) {
+                    tab.setPendingClearHistory(false);
+                    wv.clearHistory();
+                }
                 if (tabManager.getCurrentTab() == tab) {
                     progressBar.setVisibility(View.INVISIBLE);
                     if (swipeRefreshLayout != null) {
@@ -1172,11 +1188,21 @@ public class MainActivity extends AppCompatActivity implements TabManager.TabLis
 
         ImageButton btnFwd = view.findViewById(R.id.menu_quick_forward);
         if (btnFwd != null) {
-            boolean canFwd = wv != null && wv.canGoForward();
+            boolean canFwd = (wv != null && wv.canGoForward()) || hasPageBehindHomepage();
             btnFwd.setEnabled(canFwd);
             btnFwd.setAlpha(canFwd ? 1.0f : 0.4f);
             btnFwd.setOnClickListener(v -> {
-                if (wv != null && wv.canGoForward()) {
+                if (hasPageBehindHomepage() && wv != null) {
+                    String url = wv.getUrl();
+                    TabModel tab = tabManager.getCurrentTab();
+                    if (tab != null) {
+                        tab.setUrl(url);
+                        String title = wv.getTitle();
+                        if (title != null && !title.isEmpty()) tab.setTitle(title);
+                    }
+                    showHomepage(false);
+                    if (url != null) updateOmniboxText(url);
+                } else if (wv != null && wv.canGoForward()) {
                     wv.goForward();
                 }
                 menuDialog.dismiss();
