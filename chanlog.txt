@@ -8,3 +8,5 @@
 2026-12-25 | EDIT | app/src/main/java/com/tuff/browser/web/TuffWebView.java | detect link long press in dispatchTouchEvent with hit-test/requestFocusNodeHref fallback, cancel and swallow gesture
 2026-12-25 | EDIT | app/src/main/java/com/tuff/browser/MainActivity.java | use TuffWebView link long-press listener instead of WebView setOnLongClickListener
 2026-12-25 | EDIT | app/src/main/res/layout/popup_link_options.xml | replace paddingVertical/paddingHorizontal with paddingTop/Bottom/Start/End for API 24
+2026-12-25 | EDIT | app/src/main/res/layout/activity_main.xml | root layout takes initial focus so text boxes and keyboard do not open automatically
+2026-12-25 | EDIT | app/src/main/java/com/tuff/browser/MainActivity.java | clear text-box focus/keyboard on launch, incoming links, tab switches and popup dismissal; background tabs load immediately with callbacks guarded to the active tab

@@ -128,6 +128,7 @@ public class MainActivity extends AppCompatActivity implements TabManager.TabLis
         tabManager.setListener(this);
 
         initViews();
+        clearInputFocus();
         setupListeners();
         setupSystemBars();
         applySearchBarPosition();
@@ -181,6 +182,7 @@ public class MainActivity extends AppCompatActivity implements TabManager.TabLis
         }
 
         if (url != null && !url.isEmpty()) {
+            clearInputFocus();
             if (isColdStart) {
                 if (tabManager.getTabs().isEmpty()) {
                     tabManager.createTab(url);
@@ -397,8 +399,7 @@ public class MainActivity extends AppCompatActivity implements TabManager.TabLis
             if (actionId == EditorInfo.IME_ACTION_GO || (event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER)) {
                 String input = et.getText().toString();
                 loadQueryOrUrl(input);
-                hideKeyboard(et);
-                et.clearFocus();
+                clearInputFocus();
                 return true;
             }
             return false;
@@ -456,8 +457,7 @@ public class MainActivity extends AppCompatActivity implements TabManager.TabLis
                         || (event != null && event.getKeyCode() == KeyEvent.KEYCODE_ENTER)) {
                     String query = etHomeSearch.getText().toString();
                     if (!query.trim().isEmpty()) {
-                        hideKeyboard(etHomeSearch);
-                        etHomeSearch.clearFocus();
+                        clearInputFocus();
                         loadQueryOrUrl(query);
                         return true;
                     }
@@ -856,6 +856,7 @@ public class MainActivity extends AppCompatActivity implements TabManager.TabLis
 
     @Override
     public void onTabSwitched(TabModel tab, int index) {
+        clearInputFocus();
         webViewContainer.removeAllViews();
         TuffWebView webView = tab.getWebView();
         if (webView.getParent() != null) {
@@ -901,47 +902,54 @@ public class MainActivity extends AppCompatActivity implements TabManager.TabLis
             @Override
             public void onUrlChanged(String url) {
                 tab.setUrl(url);
-                updateOmniboxText(url);
+                if (tabManager.getCurrentTab() == tab) {
+                    updateOmniboxText(url);
+                }
             }
 
             @Override
             public void onPageStarted(String url) {
+                tab.setUrl(url);
+                if (tabManager.getCurrentTab() != tab) return;
                 if ("about:home".equals(url)) {
                     showHomepage(true);
                     progressBar.setVisibility(View.INVISIBLE);
                 } else {
                     progressBar.setVisibility(View.VISIBLE);
                 }
-                tab.setUrl(url);
                 updateOmniboxText(url);
             }
 
             @Override
             public void onPageCommitVisible(String url) {
                 // First paint ready: smoothly switch from homepage to webview with ZERO blank screen flash
-                if (!"about:home".equals(url)) {
-                    showHomepage(false);
+                if (tabManager.getCurrentTab() == tab) {
+                    if (!"about:home".equals(url)) {
+                        showHomepage(false);
+                    }
+                    hideTabPreview();
                 }
-                hideTabPreview();
                 wv.getSettings().setCacheMode(WebSettings.LOAD_DEFAULT);
             }
 
             @Override
             public void onPageFinished(String url) {
-                progressBar.setVisibility(View.INVISIBLE);
-                if (swipeRefreshLayout != null) {
-                    swipeRefreshLayout.setRefreshing(false);
-                }
-                if (isColdStartActive) {
-                    hideTabPreview();
-                }
-                if ("about:home".equals(url)) {
-                    showHomepage(true);
-                } else {
-                    showHomepage(false);
-                }
                 tab.setUrl(url);
-                updateOmniboxText(url);
+                if (tabManager.getCurrentTab() == tab) {
+                    progressBar.setVisibility(View.INVISIBLE);
+                    if (swipeRefreshLayout != null) {
+                        swipeRefreshLayout.setRefreshing(false);
+                    }
+                    if (isColdStartActive) {
+                        hideTabPreview();
+                    }
+                    if ("about:home".equals(url)) {
+                        showHomepage(true);
+                    } else {
+                        showHomepage(false);
+                    }
+                    updateOmniboxText(url);
+                }
                 if (url != null && !url.isEmpty() && !"about:home".equals(url) && !"about:blank".equals(url) && !url.startsWith("file:///android_asset/")) {
                     String title = tab.getTitle();
                     HistoryDbHelper.getInstance(MainActivity.this).addOrUpdateHistory(title, url);
@@ -963,16 +971,18 @@ public class MainActivity extends AppCompatActivity implements TabManager.TabLis
         wv.setWebChromeClient(new TuffChromeClient(new TuffChromeClient.Callback() {
             @Override
             public void onProgressChanged(int progress) {
-                progressBar.setProgress(progress);
-                if (progress >= 100) {
-                    progressBar.setVisibility(View.INVISIBLE);
-                } else {
-                    progressBar.setVisibility(View.VISIBLE);
-                }
-                // If page reaches >= 25% loaded, ensure homepage is hidden
-                String currentTabUrl = tab.getUrl();
-                if (progress >= 25 && !"about:home".equals(currentTabUrl)) {
-                    showHomepage(false);
+                if (tabManager.getCurrentTab() == tab) {
+                    progressBar.setProgress(progress);
+                    if (progress >= 100) {
+                        progressBar.setVisibility(View.INVISIBLE);
+                    } else {
+                        progressBar.setVisibility(View.VISIBLE);
+                    }
+                    // If page reaches >= 25% loaded, ensure homepage is hidden
+                    String currentTabUrl = tab.getUrl();
+                    if (progress >= 25 && !"about:home".equals(currentTabUrl)) {
+                        showHomepage(false);
+                    }
                 }
             }
 
@@ -997,15 +1007,23 @@ public class MainActivity extends AppCompatActivity implements TabManager.TabLis
         popup.setOutsideTouchable(true);
         popup.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         popup.setElevation(8 * getResources().getDisplayMetrics().density);
+        popup.setOnDismissListener(() -> {
+            if (rootLayout != null) rootLayout.post(this::clearInputFocus);
+        });
 
         popupView.findViewById(R.id.link_open_new_tab).setOnClickListener(v -> {
             popup.dismiss();
             tabManager.createTab(url);
+            clearInputFocus();
             saveCurrentTabsState();
         });
         popupView.findViewById(R.id.link_open_background).setOnClickListener(v -> {
             popup.dismiss();
-            tabManager.createTabInBackground(url);
+            TabModel bgTab = tabManager.createTabInBackground(url);
+            bgTab.setUrl(url);
+            attachWebViewCallbacks(bgTab);
+            bgTab.getWebView().loadUrl(url);
+            clearInputFocus();
             saveCurrentTabsState();
         });
         popupView.findViewById(R.id.link_copy).setOnClickListener(v -> {
@@ -1442,6 +1460,15 @@ public class MainActivity extends AppCompatActivity implements TabManager.TabLis
         InputMethodManager imm = (InputMethodManager) getSystemService(INPUT_METHOD_SERVICE);
         if (imm != null) {
             imm.hideSoftInputFromWindow(view.getWindowToken(), 0);
+        }
+    }
+
+    private void clearInputFocus() {
+        if (etOmnibox != null) etOmnibox.clearFocus();
+        if (etHomeSearch != null) etHomeSearch.clearFocus();
+        if (rootLayout != null) {
+            rootLayout.requestFocus();
+            hideKeyboard(rootLayout);
         }
     }
 
