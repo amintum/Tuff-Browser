@@ -5,3 +5,6 @@
 2026-12-25 | EDIT | app/src/main/java/com/tuff/browser/MainActivity.java | long-press link popup: Open in new tab, Open in new tab in background, Copy link
 2026-12-25 | NEW | app/src/main/res/layout/popup_link_options.xml | link long-press popup layout with 3 options
 2026-12-25 | NEW | app/src/main/res/drawable/bg_popup_card.xml | rounded card background for link popup
+2026-12-25 | EDIT | app/src/main/java/com/tuff/browser/web/TuffWebView.java | detect link long press in dispatchTouchEvent with hit-test/requestFocusNodeHref fallback, cancel and swallow gesture
+2026-12-25 | EDIT | app/src/main/java/com/tuff/browser/MainActivity.java | use TuffWebView link long-press listener instead of WebView setOnLongClickListener
+2026-12-25 | EDIT | app/src/main/res/layout/popup_link_options.xml | replace paddingVertical/paddingHorizontal with paddingTop/Bottom/Start/End for API 24

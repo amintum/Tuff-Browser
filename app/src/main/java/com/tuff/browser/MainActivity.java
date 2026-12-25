@@ -7,7 +7,6 @@ import android.content.Intent;
 import android.util.DisplayMetrics;
 import android.view.Gravity;
 import android.view.LayoutInflater;
-import android.webkit.WebView.HitTestResult;
 import android.widget.PopupWindow;
 import android.net.ConnectivityManager;
 import android.net.Network;
@@ -988,18 +987,7 @@ public class MainActivity extends AppCompatActivity implements TabManager.TabLis
             startDownloadWithPermissionCheck(url, userAgent, contentDisposition, mimetype);
         });
 
-        wv.setOnLongClickListener(v -> {
-            HitTestResult result = wv.getHitTestResult();
-            if (result != null && (result.getType() == HitTestResult.ANCHOR_TYPE
-                    || result.getType() == HitTestResult.IMAGE_ANCHOR_TYPE)) {
-                String link = result.getExtra();
-                if (link != null && (link.startsWith("http://") || link.startsWith("https://"))) {
-                    showLinkOptionsPopup(wv, link);
-                    return true;
-                }
-            }
-            return false;
-        });
+        wv.setOnLinkLongPressListener((view, url) -> showLinkOptionsPopup(view, url));
     }
 
     private void showLinkOptionsPopup(TuffWebView wv, String url) {
