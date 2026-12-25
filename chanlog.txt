@@ -1,0 +1,2 @@
+2026-12-25 | EDIT | app/src/main/java/com/tuff/browser/MainActivity.java | setupSystemBars(): bottom padding now uses max(IME, navigation bar) inset so the omnibar is not hidden behind 3-button navigation
+2026-12-25 | NEW | chanlog.txt | Created change log file

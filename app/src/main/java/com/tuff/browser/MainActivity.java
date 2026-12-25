@@ -803,7 +803,7 @@ public class MainActivity extends AppCompatActivity implements TabManager.TabLis
                 Insets ime = windowInsets.getInsets(WindowInsetsCompat.Type.ime());
 
                 int topInset = systemBars.top;
-                int bottomInset = (ime.bottom > 0) ? ime.bottom : 0;
+                int bottomInset = Math.max(ime.bottom, systemBars.bottom);
                 int leftInset = systemBars.left;
                 int rightInset = systemBars.right;
 
